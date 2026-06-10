@@ -1,4 +1,4 @@
-import {Component, DestroyRef, ElementRef, inject, input, OnInit, output, signal, viewChild} from '@angular/core';
+import {Component, DestroyRef, ElementRef, inject, input, OnInit, output, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {FormBuilder, FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {debounceTime, finalize, fromEvent, map, merge, takeUntil, tap, throttleTime, timer} from 'rxjs';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
@@ -16,6 +16,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
         MatInputModule
     ],
     templateUrl: './mat-select-filter.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./mat-select-filter.component.scss']
 })
 export class MatSelectFilterComponent<T = any> implements OnInit {

@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {MatFormField} from "@angular/material/input";
 import {MatSelectModule} from "@angular/material/select";
 import {MatSelectFilterComponent} from "../../../lib/src/lib/mat-select-filter.component";
@@ -13,6 +13,7 @@ import {MatFormFieldModule} from "@angular/material/form-field";
         MatFormFieldModule,
         MatSelectModule,
         MatSelectFilterComponent], templateUrl: './app.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './app.css'
 })
 export class App {
