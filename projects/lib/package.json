@@ -1,6 +1,6 @@
 {
   "name": "@devlukaszmichalak/mat-select-filter",
-  "version": "21.0.0",
+  "version": "21.2.0",
   "description": "A filter for mat-select",
   "repository": {
     "type": "git",
@@ -68,9 +68,9 @@
     "Łukasz Michalak"
   ],
   "peerDependencies": {
-    "@angular/common": "^21",
-    "@angular/core": "^21",
-    "@angular/material": "^21"
+    "@angular/common": ">=21.2.0 <22.0.0",
+    "@angular/core": ">=21.2.0 <22.0.0",
+    "@angular/material": ">=21.2.0 <22.0.0"
   },
   "dependencies": {
     "tslib": "^2.3.0"

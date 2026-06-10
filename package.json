@@ -1,6 +1,6 @@
 {
   "name": "@devlukaszmichalak/mat-select-filter",
-  "version": "21.0.0",
+  "version": "21.2.0",
   "scripts": {
     "ng": "ng",
     "start-example": "ng serve example",
@@ -26,8 +26,8 @@
     "zone.js": "~0.15.1"
   },
   "devDependencies": {
-    "@angular/build": "^21.0.1",
-    "@angular/cli": "^21.0.1",
+    "@angular/build": "^21.2.14",
+    "@angular/cli": "^21.2.14",
     "@angular/compiler-cli": "^21.2.16",
     "@types/jasmine": "5.1.8",
     "@types/node": "^24.0.1",
@@ -38,7 +38,7 @@
     "karma-coverage": "2.2.1",
     "karma-jasmine": "5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
-    "ng-packagr": "^21.0.0",
+    "ng-packagr": "^21.2.5",
     "typescript": "~5.9.3",
     "vitest": "^4.0.8"
   }
