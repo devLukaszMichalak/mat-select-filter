@@ -1,6 +1,6 @@
 {
   "name": "@devlukaszmichalak/mat-select-filter",
-  "version": "21.2.0",
+  "version": "22.0.0",
   "description": "A filter for mat-select",
   "repository": {
     "type": "git",
@@ -22,6 +22,7 @@
     "filtering",
     "dropdown",
     "angular",
+    "angular22",
     "angular21",
     "angular20",
     "angular19",
@@ -34,6 +35,7 @@
     "Angular",
     "Material",
     "Angular Material",
+    "Angular 22",
     "Angular 21",
     "Angular 20",
     "Angular 19",
@@ -43,6 +45,7 @@
     "Angular 15",
     "Angular 14",
     "Angular 13",
+    "ng22",
     "ng21",
     "ng20",
     "ng19",
@@ -52,6 +55,7 @@
     "ng15",
     "ng14",
     "ng13",
+    "22",
     "21",
     "20",
     "19",
@@ -68,9 +72,9 @@
     "Łukasz Michalak"
   ],
   "peerDependencies": {
-    "@angular/common": ">=21.2.0 <22.0.0",
-    "@angular/core": ">=21.2.0 <22.0.0",
-    "@angular/material": ">=21.2.0 <22.0.0"
+    "@angular/common": "^22",
+    "@angular/core": "^22",
+    "@angular/material": "^22"
   },
   "dependencies": {
     "tslib": "^2.3.0"
