@@ -11,7 +11,8 @@
     "format": "oxfmt",
     "format-check": "oxfmt --check",
     "lint": "oxlint",
-    "lint-fix": "oxlint --fix"
+    "lint-fix": "oxlint --fix",
+    "test-lib": "ng test lib"
   },
   "private": true,
   "dependencies": {
@@ -33,16 +34,8 @@
     "@angular/build": "^22.0.0",
     "@angular/cli": "^22.0.0",
     "@angular/compiler-cli": "^22.0.0",
-    "@types/jasmine": "5.1.8",
     "@types/node": "^24.0.1",
-    "istanbul-lib-instrument": "^6.0.3",
-    "jasmine-core": "5.8.0",
     "jsdom": "^27.1.0",
-    "karma": "6.4.4",
-    "karma-chrome-launcher": "~3.2.0",
-    "karma-coverage": "2.2.1",
-    "karma-jasmine": "5.1.0",
-    "karma-jasmine-html-reporter": "~2.1.0",
     "ng-packagr": "^22.0.0",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
