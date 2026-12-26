@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc"],
+  "categories": { "correctness": "error", "suspicious": "warn" },
+  "env": { "browser": true, "es2022": true },
+  "rules": {
+    "typescript/no-extraneous-class": ["warn", { "allowWithDecorator": true }]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.spec.ts"],
+      "plugins": ["vitest"],
+      "env": { "vitest": true },
+      "rules": { "unicorn/consistent-function-scoping": "off" }
+    }
+  ]
+}

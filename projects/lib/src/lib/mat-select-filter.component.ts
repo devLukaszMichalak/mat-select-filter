@@ -83,7 +83,7 @@ export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDes
                     this.#filterArray(userInputLowerCase);
 
                     // NO RESULTS VALIDATION
-                    this.noResults.set(!this.filteredItems == null || this.filteredItems.length === 0);
+                    this.noResults.set(this.filteredItems.length === 0);
                 } else {
                     this.filteredItems = this.array().slice();
                     this.noResults.set(false);

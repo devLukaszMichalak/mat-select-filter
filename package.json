@@ -9,7 +9,9 @@
     "build-lib": "ng build lib",
     "build-lib-watch": "ng build lib --watch",
     "format": "oxfmt",
-    "format-check": "oxfmt --check"
+    "format-check": "oxfmt --check",
+    "lint": "oxlint",
+    "lint-fix": "oxlint --fix"
   },
   "private": true,
   "dependencies": {
@@ -43,6 +45,7 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "ng-packagr": "^22.0.0",
     "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "typescript": "~6.0.3",
     "vitest": "^4.0.8"
   }
