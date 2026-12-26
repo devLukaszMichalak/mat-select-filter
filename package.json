@@ -12,7 +12,8 @@
     "format-check": "oxfmt --check",
     "lint": "oxlint",
     "lint-fix": "oxlint --fix",
-    "test-lib": "ng test lib"
+    "test-lib": "ng test lib",
+    "test-lib-coverage": "ng test lib --coverage --watch=false"
   },
   "private": true,
   "dependencies": {
@@ -35,6 +36,7 @@
     "@angular/cli": "^22.0.0",
     "@angular/compiler-cli": "^22.0.0",
     "@types/node": "^24.0.1",
+    "@vitest/coverage-v8": "^4.1.12",
     "jsdom": "^27.1.0",
     "ng-packagr": "^22.0.0",
     "oxfmt": "^0.84.0",

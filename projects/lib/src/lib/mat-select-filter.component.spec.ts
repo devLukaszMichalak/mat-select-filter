@@ -1,8 +1,15 @@
-import { Component, signal, viewChild } from '@angular/core';
+import {
+    Component,
+    NgModule,
+    provideZoneChangeDetection,
+    provideZonelessChangeDetection,
+    signal,
+    viewChild,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
-import { MatSelectFilterComponent } from './mat-select-filter.component';
+import { MatSelectFilterComponent, MatSelectFilterModule } from '../public_api';
 
 const CARS = ['volvo', 'saab', 'audi'];
 
@@ -16,12 +23,14 @@ const CARS = ['volvo', 'saab', 'audi'];
                 [compareWith]="compareWith"
                 (valueChange)="valueChanges.push(copy($event))"
             >
-                <mat-select-filter
-                    [array]="items"
-                    [displayMember]="displayMember"
-                    [filterDebounceTime]="debounce()"
-                    (filteredReturn)="emitted.push($event); filtered.set($event)"
-                />
+                @if (withFilter()) {
+                    <mat-select-filter
+                        [array]="items"
+                        [displayMember]="displayMember"
+                        [filterDebounceTime]="debounce()"
+                        (filteredReturn)="emitted.push($event); filtered.set($event)"
+                    />
+                }
                 @if (withEmptyOption) {
                     <mat-option [value]="null">none</mat-option>
                 }
@@ -40,6 +49,7 @@ class SelectHost {
     compareWith = (a: any, b: any) => a === b;
     readonly control = new FormControl<any>(null);
     readonly visible = signal(true);
+    readonly withFilter = signal(true);
     readonly debounce = signal(0);
     readonly filtered = signal<any[]>([]);
     readonly emitted: any[][] = [];
@@ -74,25 +84,48 @@ class ValueHost {
 }
 
 @Component({
-    imports: [MatSelectFilterComponent],
+    imports: [MatSelectModule, MatSelectFilterComponent, FormsModule],
     template: `
-        <mat-select-filter
-            [array]="groups"
-            [hasGroup]="true"
-            groupArrayName="options"
-            displayMember="name"
-            (filteredReturn)="filtered = $event"
-        />
+        <mat-select [(ngModel)]="value">
+            <mat-select-filter
+                [array]="groups"
+                [hasGroup]="true"
+                groupArrayName="options"
+                displayMember="name"
+                (filteredReturn)="filtered.set($event)"
+            />
+            @for (group of filtered(); track group.label) {
+                <mat-optgroup [label]="group.label">
+                    @for (option of group.options; track option) {
+                        <mat-option [value]="option.name">{{ option.name }}</mat-option>
+                    }
+                </mat-optgroup>
+            }
+        </mat-select>
     `,
 })
 class GroupHost {
-    groups: any[] = [
+    readonly groups: any[] = [
         { label: 'Swedish', options: [{ name: 'Volvo' }, { name: 'Saab' }] },
         { label: 'German', options: [{ name: 'Audi' }] },
         { label: 'Empty', options: null },
     ];
-    filtered: any[] = [];
+    readonly filtered = signal(this.groups);
+    readonly value = signal('Volvo');
+    readonly select = viewChild.required(MatSelect);
 }
+
+@Component({
+    standalone: false,
+    template: `<mat-select-filter [array]="items" (filteredReturn)="filtered = $event" />`,
+})
+class ModuleHost {
+    readonly items = CARS;
+    filtered: string[] = [];
+}
+
+@NgModule({ declarations: [ModuleHost], imports: [MatSelectFilterModule] })
+class HostModule {}
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const input = () => document.querySelector<HTMLInputElement>('.mat-filter-input')!;
@@ -100,10 +133,26 @@ const options = () => Array.from(document.querySelectorAll<HTMLElement>('mat-opt
 const optionTexts = () => options().map((option) => option.textContent!.trim());
 const triggerText = () => document.querySelector('.mat-mdc-select-trigger')!.textContent!.trim();
 
-describe('MatSelectFilterComponent', () => {
+// every test runs in both kinds of applications
+describe.each([
+    ['zoneless', provideZonelessChangeDetection],
+    ['zone.js', provideZoneChangeDetection],
+])('MatSelectFilterComponent (%s)', (mode, provideChangeDetection) => {
+    beforeAll(async () => {
+        if (mode === 'zone.js') {
+            await import('zone.js');
+        }
+    });
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({ providers: [provideChangeDetection()] });
+    });
+
     async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
+        fixture.autoDetectChanges();
         await wait(10);
-        await fixture.whenStable();
+        // with zone.js the fixture is stable only after the spinner disappears, so do not wait for that
+        await Promise.race([fixture.whenStable(), wait(20)]);
     }
 
     async function create(setup?: (host: SelectHost) => void): Promise<ComponentFixture<SelectHost>> {
@@ -114,12 +163,12 @@ describe('MatSelectFilterComponent', () => {
         return fixture;
     }
 
-    async function open(fixture: ComponentFixture<SelectHost | ValueHost>): Promise<void> {
+    async function open(fixture: ComponentFixture<{ select: () => MatSelect }>): Promise<void> {
         fixture.componentInstance.select().open();
         await settle(fixture);
     }
 
-    async function close(fixture: ComponentFixture<SelectHost | ValueHost>): Promise<void> {
+    async function close(fixture: ComponentFixture<{ select: () => MatSelect }>): Promise<void> {
         fixture.componentInstance.select().close();
         await settle(fixture);
     }
@@ -182,8 +231,15 @@ describe('MatSelectFilterComponent', () => {
         it('should filter the options of groups', async () => {
             const fixture = TestBed.createComponent(GroupHost);
             await settle(fixture);
+            await open(fixture);
             await type(fixture, 'saab');
-            expect(fixture.componentInstance.filtered).toEqual([{ label: 'Swedish', options: [{ name: 'Saab' }] }]);
+            expect(fixture.componentInstance.filtered()).toEqual([{ label: 'Swedish', options: [{ name: 'Saab' }] }]);
+            expect(triggerText()).toBe('Volvo');
+            await click(fixture, 'Saab');
+            expect(fixture.componentInstance.value()).toBe('Saab');
+            expect(triggerText()).toBe('Saab');
+            await open(fixture);
+            expect(optionTexts()).toEqual(['Volvo', 'Saab', 'Audi']);
         });
     });
 
@@ -275,6 +331,25 @@ describe('MatSelectFilterComponent', () => {
             await open(fixture);
             expect(optionTexts()).toEqual(CARS);
         });
+
+        it('should leave a working select when only the filter is removed', async () => {
+            const fixture = await create((host) => {
+                host.multiple = true;
+                host.control.setValue(['volvo']);
+            });
+            await open(fixture);
+            await type(fixture, 'saab');
+            fixture.componentInstance.withFilter.set(false);
+            await settle(fixture);
+            expect(optionTexts()).toEqual(CARS);
+
+            // the options are now up to the application, so the filter must not bring back "volvo"
+            fixture.componentInstance.filtered.set(['bmw', 'fiat']);
+            await settle(fixture);
+            await click(fixture, 'bmw');
+            expect(fixture.componentInstance.control.value).toEqual(['bmw']);
+            expect(triggerText()).toBe('bmw');
+        });
     });
 
     describe('keyboard', () => {
@@ -340,6 +415,10 @@ describe('MatSelectFilterComponent', () => {
             await open(fixture);
             await type(fixture, 'beta');
             expect(triggerText()).toBe('alpha');
+            // compareWith would fail for an empty value
+            fixture.componentInstance.control.setValue(null);
+            await settle(fixture);
+            expect(triggerText()).toBe('');
         });
 
         it('should follow changes made by the application', async () => {
@@ -353,6 +432,44 @@ describe('MatSelectFilterComponent', () => {
             await settle(fixture);
             expect(triggerText()).toBe('');
             expect(fixture.componentInstance.select().empty).toBe(true);
+        });
+    });
+
+    describe('single selection', () => {
+        it('should select a found option and close', async () => {
+            const fixture = await create();
+            await open(fixture);
+            await type(fixture, 'aud');
+            await click(fixture, 'audi');
+            expect(fixture.componentInstance.control.value).toBe('audi');
+            expect(fixture.componentInstance.valueChanges).toEqual(['audi']);
+            expect(fixture.componentInstance.select().panelOpen).toBe(false);
+            expect(triggerText()).toBe('audi');
+        });
+
+        it('should select a found option with the keyboard', async () => {
+            const fixture = await create();
+            await open(fixture);
+            await type(fixture, 'a');
+            for (const [key, keyCode] of [
+                ['ArrowDown', 40],
+                ['Enter', 13],
+            ] as const) {
+                input().dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true }));
+            }
+            await settle(fixture);
+            expect(fixture.componentInstance.control.value).toBe('audi');
+        });
+
+        it('should not change the value by searching', async () => {
+            const fixture = await create((host) => host.control.setValue('volvo'));
+            await open(fixture);
+            await type(fixture, 'saab');
+            await type(fixture, 'xyz');
+            await close(fixture);
+            expect(fixture.componentInstance.control.value).toBe('volvo');
+            expect(fixture.componentInstance.control.dirty).toBe(false);
+            expect(fixture.componentInstance.valueChanges).toEqual([]);
         });
     });
 
@@ -383,6 +500,22 @@ describe('MatSelectFilterComponent', () => {
             await type(fixture, 'saab');
             await click(fixture, 'saab');
             expect(fixture.componentInstance.valueChanges).toEqual([['volvo', 'saab']]);
+        });
+
+        it('should start without a value', async () => {
+            const fixture = await openMultiple(null as any);
+            await type(fixture, 'saab');
+            expect(triggerText()).toBe('');
+            await click(fixture, 'saab');
+            expect(fixture.componentInstance.control.value).toEqual(['saab']);
+        });
+
+        it('should keep all values when selecting without a filter', async () => {
+            const fixture = await openMultiple(['volvo']);
+            await click(fixture, 'audi');
+            expect(fixture.componentInstance.control.value).toEqual(['volvo', 'audi']);
+            await click(fixture, 'volvo');
+            expect(fixture.componentInstance.control.value).toEqual(['audi']);
         });
 
         it('should work with a value that is copied by the parent', async () => {
@@ -435,5 +568,90 @@ describe('MatSelectFilterComponent', () => {
             await click(fixture, 'none');
             expect(fixture.componentInstance.control.value).toEqual(['volvo']);
         });
+    });
+
+    describe('inputs', () => {
+        async function createFilter(inputs: Record<string, unknown> = {}) {
+            const fixture = TestBed.createComponent<MatSelectFilterComponent>(MatSelectFilterComponent);
+            const emitted: any[][] = [];
+            fixture.componentInstance.filteredReturn.subscribe((items) => emitted.push(items));
+            const set = async (values: Record<string, unknown>) => {
+                Object.entries(values).forEach(([name, value]) => fixture.componentRef.setInput(name, value));
+                await settle(fixture);
+            };
+            await set({ array: CARS, ...inputs });
+            return { fixture, emitted, set };
+        }
+
+        it('should use the placeholder', async () => {
+            const { set } = await createFilter();
+            expect(input().placeholder).toBe('Search...');
+            await set({ placeholder: 'Find a car' });
+            expect(input().placeholder).toBe('Find a car');
+        });
+
+        it('should use the noResultsMessage', async () => {
+            const { fixture } = await createFilter({ noResultsMessage: 'Nothing' });
+            await type(fixture, 'xyz');
+            expect(document.querySelector('.no-results-message')!.textContent!.trim()).toBe('Nothing');
+            await type(fixture, 'vol');
+            expect(document.querySelector('.no-results-message')).toBeNull();
+        });
+
+        it('should set the background only when there is a color', async () => {
+            const { set } = await createFilter();
+            const bar = document.querySelector<HTMLElement>('.mat-filter')!;
+            expect(bar.style.backgroundColor).toBe('');
+            await set({ color: 'red' });
+            expect(bar.style.backgroundColor).toBe('red');
+        });
+
+        it('should show the spinner for two seconds', async () => {
+            const { fixture } = await createFilter();
+            expect(document.querySelector('.spinner')).toBeNull();
+            await type(fixture, 'vol');
+            expect(document.querySelector('.spinner')).not.toBeNull();
+            await wait(1500);
+            expect(document.querySelector('.spinner')).not.toBeNull();
+            await wait(700);
+            await settle(fixture);
+            expect(document.querySelector('.spinner')).toBeNull();
+        });
+
+        it('should not show the spinner when showSpinner is false', async () => {
+            const { fixture } = await createFilter({ showSpinner: false });
+            await type(fixture, 'vol');
+            expect(document.querySelector('.spinner')).toBeNull();
+        });
+
+        it.each([
+            ['a string', { hasGroup: 'true', groupArrayName: 'options' }, 1],
+            ['false', { hasGroup: false, groupArrayName: 'options' }, 0],
+            ['set without groupArrayName', { hasGroup: true }, 0],
+        ])('should accept hasGroup being %s', async (_name, inputs, results) => {
+            const array = [{ name: 'Swedish', options: [{ name: 'Volvo' }] }];
+            const { fixture, emitted } = await createFilter({ array, displayMember: 'name', ...inputs });
+            await type(fixture, 'volvo');
+            expect(emitted).toHaveLength(1);
+            expect(emitted[0]).toHaveLength(results);
+        });
+
+        it('should search in a replaced array, without emitting before', async () => {
+            const { fixture, emitted, set } = await createFilter();
+            await type(fixture, 'a');
+            await set({ array: ['bmw', 'fiat'] });
+            expect(emitted).toEqual([['saab', 'audi']]);
+            await type(fixture, 'fi');
+            await type(fixture, '');
+            expect(emitted.slice(1)).toEqual([['fiat'], ['bmw', 'fiat']]);
+        });
+    });
+
+    it('should work through MatSelectFilterModule', async () => {
+        TestBed.configureTestingModule({ imports: [HostModule] });
+        const fixture = TestBed.createComponent(ModuleHost);
+        await settle(fixture);
+        await type(fixture, 'saab');
+        expect(fixture.componentInstance.filtered).toEqual(['saab']);
     });
 });
