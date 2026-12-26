@@ -1,4 +1,4 @@
-import {Component, DestroyRef, ElementRef, inject, input, OnDestroy, OnInit, output, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
+import {Component, DestroyRef, DoCheck, ElementRef, inject, input, OnDestroy, OnInit, output, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {FormBuilder, FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {debounce, map, takeUntil, tap, timer} from 'rxjs';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
@@ -20,7 +20,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./mat-select-filter.component.scss']
 })
-export class MatSelectFilterComponent<T = any> implements OnInit, OnDestroy {
+export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDestroy {
 
     #fb = inject(FormBuilder);
     #destroyRef = inject(DestroyRef);
@@ -43,6 +43,8 @@ export class MatSelectFilterComponent<T = any> implements OnInit, OnDestroy {
     readonly noResults = signal(false);
     readonly localSpinner = signal(false);
 
+    #selected: unknown;
+
     filteredItems: T[] = [];
 
     searchForm = this.#fb.group({
@@ -50,6 +52,8 @@ export class MatSelectFilterComponent<T = any> implements OnInit, OnDestroy {
     });
 
     ngOnInit(): void {
+        this.#keepHiddenSelection();
+
         this.#matSelect?.openedChange
             .pipe(takeUntilDestroyed(this.#destroyRef))
             .subscribe(opened => {
@@ -90,11 +94,40 @@ export class MatSelectFilterComponent<T = any> implements OnInit, OnDestroy {
             });
     }
 
+    ngDoCheck(): void {
+        // remembered here, because mat-select has already replaced it when it emits valueChange
+        this.#selected = this.#matSelect?.value;
+    }
+
     ngOnDestroy(): void {
         // give the whole list back, in case the parent stays
         if (this.searchForm.value.filterValue) {
             this.filteredReturn.emit(this.array());
         }
+    }
+
+    #keepHiddenSelection(): void {
+        const select = this.#matSelect;
+        if (!select?.multiple) {
+            return;
+        }
+
+        // mat-select builds the new value only from the options it can see, so it loses the selected ones
+        // which are filtered out. We add them back just before the value is sent to anyone.
+        const {valueChange} = select;
+        const emit = valueChange.emit;
+        valueChange.emit = (value: unknown[]) => {
+            if (this.searchForm.value.filterValue && Array.isArray(this.#selected)) {
+                value.unshift(...this.#selected.filter(item => !this.#hasOption(select, item)));
+            }
+            emit.call(valueChange, value);
+        };
+        this.#destroyRef.onDestroy(() => valueChange.emit = emit);
+    }
+
+    #hasOption(select: MatSelect, value: unknown): boolean {
+        return select.options.some(option =>
+            option.value === value || (option.value != null && select.compareWith(option.value, value)));
     }
 
     #filterArray(userInputLowerCase: string): void {

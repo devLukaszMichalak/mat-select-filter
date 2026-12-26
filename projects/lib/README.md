@@ -153,6 +153,7 @@ To filter grouped options, use additionally `[hasGroup]` and `[groupArrayName]`:
 - Customizable placeholder, color, spinner, and no-results message
 - Debounced filtering
 - Focuses the input on open and clears the filter on close
+- Keeps the selected values hidden by the filter when used with `<mat-select multiple>`
 - Prevents propagation of printable, Home and End key events to avoid selection issues
 
 ## Custom Styling
