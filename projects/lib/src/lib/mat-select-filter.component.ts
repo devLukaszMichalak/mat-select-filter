@@ -109,7 +109,7 @@ export class MatSelectFilterComponent<T = any> implements OnInit {
     #filterArray(userInputLowerCase: string): void {
         // IF THE DISPLAY MEMBER INPUT IS SET, WE CHECK THE SPECIFIC PROPERTY
         if (!this.displayMember()) {
-            this.filteredItems = this.array().filter((name: any) => name.toLowerCase().includes(userInputLowerCase));
+            this.filteredItems = this.array().filter((name: any) => this.#matches(name, userInputLowerCase));
             return;
         }
 
@@ -117,8 +117,8 @@ export class MatSelectFilterComponent<T = any> implements OnInit {
             this.filteredItems = this.array()
                 .map((element: any) => {
                     const objCopy = {...element};
-                    objCopy[this.groupArrayName()!] = objCopy[this.groupArrayName()!]
-                        .filter((groupItem: any) => groupItem[this.displayMember()!].toLowerCase().includes(userInputLowerCase));
+                    objCopy[this.groupArrayName()!] = (objCopy[this.groupArrayName()!] ?? [])
+                        .filter((groupItem: any) => this.#matches(groupItem[this.displayMember()!], userInputLowerCase));
                     return objCopy;
                 })
                 .filter((element: any) => element[this.groupArrayName()!].length > 0);
@@ -126,7 +126,12 @@ export class MatSelectFilterComponent<T = any> implements OnInit {
         }
 
         // OTHERWISE, WE CHECK THE ENTIRE STRING
-        this.filteredItems = this.array().filter((item: any) => item[this.displayMember()!].toLowerCase().includes(userInputLowerCase));
+        this.filteredItems = this.array().filter((item: any) => this.#matches(item[this.displayMember()!], userInputLowerCase));
+    }
+
+    #matches(label: unknown, userInputLowerCase: string): boolean {
+        // the label can also be a number, or missing
+        return String(label ?? '').toLowerCase().includes(userInputLowerCase);
     }
 
     handleKeydown(event: KeyboardEvent): void {
