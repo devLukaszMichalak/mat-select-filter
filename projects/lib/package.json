@@ -74,6 +74,7 @@
   "peerDependencies": {
     "@angular/common": "^22",
     "@angular/core": "^22",
+    "@angular/forms": "^22",
     "@angular/material": "^22"
   },
   "dependencies": {
