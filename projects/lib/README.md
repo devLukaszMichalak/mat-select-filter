@@ -56,11 +56,16 @@ export class Component { ... }
 
 ## Basic Example
 
+```ts
+variables = ['Volvo', 'Saab', 'Audi'];
+filteredVariables = this.variables; // shown until something is typed
+```
+
 ```angular2html
 <mat-form-field>
     <mat-select>
         <mat-select-filter [array]="variables" (filteredReturn)="filteredVariables = $event"></mat-select-filter>
-        <mat-option *ngFor="let variable of filteredVariables">
+        <mat-option *ngFor="let variable of filteredVariables" [value]="variable">
             {{ variable }}
         </mat-option>
     </mat-select>
@@ -74,7 +79,7 @@ or using new control flow syntax
     <mat-select>
         <mat-select-filter [array]="variables" (filteredReturn)="filteredVariables = $event"></mat-select-filter>
         @for (variable of filteredVariables; track variable) {
-            <mat-option>
+            <mat-option [value]="variable">
                 {{ variable }}
             </mat-option>
         }
@@ -93,6 +98,7 @@ variables = [
     {id: 1, name: 'Alpha'},
     {id: 2, name: 'Beta'}
 ];
+filteredVariables = this.variables;
 ```
 
 ```angular181html
@@ -102,8 +108,8 @@ variables = [
                            [displayMember]="'name'"
                            (filteredReturn)="filteredVariables = $event"></mat-select-filter>
         @for (variable of filteredVariables; track variable) {
-            <mat-option>
-                {{ variable }}
+            <mat-option [value]="variable">
+                {{ variable.name }}
             </mat-option>
         }
     </mat-select>
