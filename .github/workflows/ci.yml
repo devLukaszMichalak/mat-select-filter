@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NG_CLI_ANALYTICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format-check
+      - run: npm run test-lib-coverage
+      - run: npx ng test example --watch=false
+      - run: npx ng test example-standalone --watch=false
+      - run: npx ng test example-zoneless --watch=false
+      - run: npm run build-lib
+      - run: npx ng build example
+      - run: npx ng build example-standalone
+      - run: npx ng build example-zoneless
