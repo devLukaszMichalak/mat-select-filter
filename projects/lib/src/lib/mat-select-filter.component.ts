@@ -126,14 +126,10 @@ export class MatSelectFilterComponent<T = any> implements OnInit, OnDestroy {
     }
 
     handleKeydown(event: KeyboardEvent): void {
-        // PREVENT PROPAGATION FOR ALL ALPHANUMERIC CHARACTERS TO AVOID SELECTION ISSUES
-        if (this.#isAlphanumeric(event)) {
+        // KEEP THE KEYS USED FOR TYPING AWAY FROM MAT-SELECT, WHICH WOULD CHANGE THE ACTIVE OPTION
+        // (KEYS THAT TYPE A CHARACTER HAVE A NAME OF ONE CHARACTER)
+        if (event.key?.length === 1 || event.key === 'Home' || event.key === 'End') {
             event.stopPropagation();
         }
     }
-
-    #isAlphanumeric(event: KeyboardEvent): boolean {
-        const key = event.key;
-        return !!key && key.length === 1 && /^[a-zA-Z0-9 ]$/.test(key);
-    };
 }

@@ -153,7 +153,7 @@ To filter grouped options, use additionally `[hasGroup]` and `[groupArrayName]`:
 - Customizable placeholder, color, spinner, and no-results message
 - Debounced filtering
 - Focuses the input on open and clears the filter on close
-- Prevents propagation of alphanumeric key events to avoid selection issues
+- Prevents propagation of printable, Home and End key events to avoid selection issues
 
 ## Custom Styling
 
