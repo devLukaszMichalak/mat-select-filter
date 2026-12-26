@@ -32,7 +32,7 @@ export class MatSelectFilterComponent<T = any> implements OnInit {
     readonly displayMember = input<string>();
     readonly showSpinner = input(true);
     readonly noResultsMessage = input('No results');
-    readonly hasGroup = input<string>();
+    readonly hasGroup = input<boolean | string>();
     readonly groupArrayName = input<string>();
     readonly filterDebounceTime = input(0);
 
