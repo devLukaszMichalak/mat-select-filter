@@ -297,6 +297,65 @@ describe('MatSelectFilterComponent', () => {
         });
     });
 
+    describe('text of the select while filtering', () => {
+        it('should show all selected values', async () => {
+            const fixture = await create((host) => {
+                host.multiple = true;
+                host.control.setValue(['volvo']);
+            });
+            await open(fixture);
+            await type(fixture, 'saab');
+            expect(triggerText()).toBe('volvo');
+            await click(fixture, 'saab');
+            expect(triggerText()).toBe('volvo, saab');
+            await type(fixture, 'xyz');
+            expect(triggerText()).toBe('volvo, saab');
+            await type(fixture, 'volvo');
+            await click(fixture, 'volvo');
+            expect(triggerText()).toBe('saab');
+            await close(fixture);
+            expect(triggerText()).toBe('saab');
+        });
+
+        it('should show the value of a single select', async () => {
+            const fixture = await create((host) => host.control.setValue('volvo'));
+            await open(fixture);
+            await type(fixture, 'saab');
+            expect(triggerText()).toBe('volvo');
+            await click(fixture, 'saab');
+            expect(triggerText()).toBe('saab');
+        });
+
+        it('should show the names of objects', async () => {
+            const fixture = await create((host) => {
+                host.items = [
+                    { id: 1, name: 'alpha' },
+                    { id: 2, name: 'beta' },
+                ];
+                host.displayMember = 'name';
+                host.withEmptyOption = true;
+                host.compareWith = (a, b) => a.id === b.id;
+                host.control.setValue({ id: 1 });
+            });
+            await open(fixture);
+            await type(fixture, 'beta');
+            expect(triggerText()).toBe('alpha');
+        });
+
+        it('should follow changes made by the application', async () => {
+            const fixture = await create((host) => host.control.setValue('volvo'));
+            await open(fixture);
+            await type(fixture, 'saab');
+            fixture.componentInstance.control.setValue('audi');
+            await settle(fixture);
+            expect(triggerText()).toBe('audi');
+            fixture.componentInstance.control.setValue(null);
+            await settle(fixture);
+            expect(triggerText()).toBe('');
+            expect(fixture.componentInstance.select().empty).toBe(true);
+        });
+    });
+
     describe('multiple selection', () => {
         async function openMultiple(value: any[], setup?: (host: SelectHost) => void) {
             const fixture = await create((host) => {

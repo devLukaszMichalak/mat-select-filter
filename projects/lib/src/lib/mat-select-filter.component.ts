@@ -50,6 +50,8 @@ export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDes
     readonly localSpinner = signal(false);
 
     #selected: unknown;
+    #isFiltered = false;
+    #allOptions: { value: unknown; label: string }[] = [];
 
     filteredItems: T[] = [];
 
@@ -59,10 +61,16 @@ export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDes
 
     ngOnInit(): void {
         this.#keepHiddenSelection();
+        this.#showHiddenSelection();
 
         this.#matSelect?.openedChange.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe((opened) => {
             if (opened) {
                 this.input()?.nativeElement.focus();
+                // nothing is filtered out yet, so remember the text of every option
+                this.#allOptions = this.#matSelect!.options.map(({ value, viewValue }) => ({
+                    value,
+                    label: viewValue,
+                }));
             } else if (this.searchForm.dirty) {
                 // while options are filtered out, mat-select cannot show the ones
                 // that are selected, and without any options it does not even open
@@ -89,6 +97,7 @@ export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDes
                     this.noResults.set(false);
                 }
 
+                this.#isFiltered = !!userInputLowerCase;
                 this.filteredReturn.emit(this.filteredItems);
                 timer(2000)
                     .pipe(takeUntil(this.searchForm.valueChanges))
@@ -127,10 +136,44 @@ export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDes
         this.#destroyRef.onDestroy(() => (valueChange.emit = emit));
     }
 
+    #showHiddenSelection(): void {
+        const select = this.#matSelect;
+        if (!select) {
+            return;
+        }
+
+        // mat-select also builds its text only from the options it can see, so while filtering we do it instead:
+        // triggerValue is that text, and empty tells whether there is any
+        const original = (name: 'triggerValue' | 'empty') => Reflect.get(MatSelect.prototype, name, select);
+        Object.defineProperties(select, {
+            triggerValue: {
+                configurable: true,
+                get: () => (this.#isFiltered ? this.#selectedLabels(select).join(', ') : original('triggerValue')),
+            },
+            empty: {
+                configurable: true,
+                get: () => (this.#isFiltered ? this.#selectedLabels(select).length === 0 : original('empty')),
+            },
+        });
+        this.#destroyRef.onDestroy(() => {
+            Reflect.deleteProperty(select, 'triggerValue');
+            Reflect.deleteProperty(select, 'empty');
+        });
+    }
+
+    #selectedLabels(select: MatSelect): string[] {
+        const selected: unknown[] = select.multiple ? (select.value ?? []) : [select.value];
+        return this.#allOptions
+            .filter((option) => selected.some((value) => value != null && this.#isSame(select, option.value, value)))
+            .map((option) => option.label);
+    }
+
     #hasOption(select: MatSelect, value: unknown): boolean {
-        return select.options.some(
-            (option) => option.value === value || (option.value != null && select.compareWith(option.value, value)),
-        );
+        return select.options.some((option) => this.#isSame(select, option.value, value));
+    }
+
+    #isSame(select: MatSelect, optionValue: unknown, value: unknown): boolean {
+        return optionValue === value || (optionValue != null && select.compareWith(optionValue, value));
     }
 
     #filterArray(userInputLowerCase: string): void {
