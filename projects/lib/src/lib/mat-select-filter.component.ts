@@ -1,6 +1,6 @@
 import {Component, DestroyRef, ElementRef, inject, input, OnDestroy, OnInit, output, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {FormBuilder, FormsModule, ReactiveFormsModule} from '@angular/forms';
-import {debounceTime, fromEvent, map, merge, takeUntil, tap, throttleTime, timer} from 'rxjs';
+import {debounce, fromEvent, map, merge, takeUntil, tap, throttleTime, timer} from 'rxjs';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {CommonModule} from '@angular/common';
 import {MatInputModule} from '@angular/material/input';
@@ -80,7 +80,8 @@ export class MatSelectFilterComponent<T = any> implements OnInit, OnDestroy {
 
         this.searchForm.valueChanges
             .pipe(
-                debounceTime(this.filterDebounceTime()),
+                // an empty text shows the whole list right away
+                debounce(({filterValue}) => timer(filterValue ? this.filterDebounceTime() : 0)),
                 tap(() => this.localSpinner.set(true)),
                 map(changes => changes.filterValue?.toLowerCase()),
                 takeUntilDestroyed(this.#destroyRef),
