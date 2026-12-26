@@ -132,11 +132,11 @@ To filter grouped options, use additionally `[hasGroup]` and `[groupArrayName]`:
 |----------------------|---------|--------------|-----------------------------------------------------------|
 | `array`              | any[]   | —            | Array to filter (required).                               |
 | `placeholder`        | string  | 'Search...'  | Placeholder text for the search input.                    |
-| `color`              | string  | 'white'      | Background color for the filter bar.                      |
+| `color`              | string  | —            | Background color, the one of the select panel by default. |
 | `displayMember`      | string  | —            | Property name to filter/display (for array of objects).   |
 | `showSpinner`        | boolean | true         | Show a spinner while filtering.                           |
 | `noResultsMessage`   | string  | 'No results' | Message to display when no results are found.             |
-| `hasGroup`           | any     | —            | Enable option group filtering (set to truthy value).      |
+| `hasGroup`           | boolean | —            | Enable option group filtering.                            |
 | `groupArrayName`     | string  | —            | Property name for the group array (used with `hasGroup`). |
 | `filterDebounceTime` | number  | 0            | Debounce time (ms) for the filter input.                  |
 

@@ -6,6 +6,8 @@
   border-bottom-style: solid;
   border-bottom-color: grey;
   z-index: 100;
+  // the same background as the panel of mat-select, in Material 2 and 3 themes
+  background-color: var(--mat-select-panel-background-color, var(--mat-sys-surface-container, white));
   font-size: inherit;
   box-shadow: none;
   border-radius: 0;

@@ -30,7 +30,7 @@ export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDes
 
     readonly array = input.required<T[]>();
     readonly placeholder = input<string>('Search...');
-    readonly color = input<string>('white');
+    readonly color = input<string>();
     readonly displayMember = input<string>();
     readonly showSpinner = input(true);
     readonly noResultsMessage = input('No results');
