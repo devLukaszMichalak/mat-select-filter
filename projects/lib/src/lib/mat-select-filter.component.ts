@@ -1,9 +1,10 @@
 import {Component, DestroyRef, ElementRef, inject, input, OnDestroy, OnInit, output, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {FormBuilder, FormsModule, ReactiveFormsModule} from '@angular/forms';
-import {debounce, fromEvent, map, merge, takeUntil, tap, throttleTime, timer} from 'rxjs';
+import {debounce, map, takeUntil, tap, timer} from 'rxjs';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {CommonModule} from '@angular/common';
 import {MatInputModule} from '@angular/material/input';
+import {MatSelect} from '@angular/material/select';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 @Component({
@@ -23,6 +24,7 @@ export class MatSelectFilterComponent<T = any> implements OnInit, OnDestroy {
 
     #fb = inject(FormBuilder);
     #destroyRef = inject(DestroyRef);
+    #matSelect = inject(MatSelect, {optional: true});
 
     readonly input = viewChild<ElementRef<HTMLInputElement>>('input');
 
@@ -41,8 +43,6 @@ export class MatSelectFilterComponent<T = any> implements OnInit, OnDestroy {
     readonly noResults = signal(false);
     readonly localSpinner = signal(false);
 
-    #shouldFocus = signal(true);
-
     filteredItems: T[] = [];
 
     searchForm = this.#fb.group({
@@ -50,33 +50,17 @@ export class MatSelectFilterComponent<T = any> implements OnInit, OnDestroy {
     });
 
     ngOnInit(): void {
-        // since the component is not destroyed, we want to reset the filter
-        // when no options would show and mat-select-filter is not visible
-        // this also sets item to be focused on the next time it will be opened
-        merge(
-            fromEvent(document, 'scroll'),
-            fromEvent(document, 'keyup'),
-            fromEvent(document, 'mousemove'),
-            fromEvent(document, 'click')
-        ).pipe(
-            throttleTime(100),
-            takeUntilDestroyed(this.#destroyRef),
-        ).subscribe(() => {
-            const filters = document.querySelectorAll('mat-select-filter');
-            if (filters.length === 0) {
-                this.#shouldFocus.set(true)
-
-                if (this.filteredItems.length === 0) {
-                    this.searchForm.controls.filterValue.setValue('')
-                    this.filteredReturn.emit(this.array())
+        this.#matSelect?.openedChange
+            .pipe(takeUntilDestroyed(this.#destroyRef))
+            .subscribe(opened => {
+                if (opened) {
+                    this.input()?.nativeElement.focus();
+                } else if (this.searchForm.dirty) {
+                    // while options are filtered out, mat-select cannot show the ones
+                    // that are selected, and without any options it does not even open
+                    this.searchForm.reset({filterValue: ''});
                 }
-            }
-
-            if (filters.length > 0 && this.#shouldFocus()) {
-                this.input()?.nativeElement.focus()
-                this.#shouldFocus.set(false)
-            }
-        })
+            });
 
         this.searchForm.valueChanges
             .pipe(
