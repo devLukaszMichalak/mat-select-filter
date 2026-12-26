@@ -1,6 +1,6 @@
-import {Component, DestroyRef, ElementRef, inject, input, OnInit, output, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
+import {Component, DestroyRef, ElementRef, inject, input, OnDestroy, OnInit, output, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {FormBuilder, FormsModule, ReactiveFormsModule} from '@angular/forms';
-import {debounceTime, finalize, fromEvent, map, merge, takeUntil, tap, throttleTime, timer} from 'rxjs';
+import {debounceTime, fromEvent, map, merge, takeUntil, tap, throttleTime, timer} from 'rxjs';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {CommonModule} from '@angular/common';
 import {MatInputModule} from '@angular/material/input';
@@ -19,7 +19,7 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./mat-select-filter.component.scss']
 })
-export class MatSelectFilterComponent<T = any> implements OnInit {
+export class MatSelectFilterComponent<T = any> implements OnInit, OnDestroy {
 
     #fb = inject(FormBuilder);
     #destroyRef = inject(DestroyRef);
@@ -84,7 +84,6 @@ export class MatSelectFilterComponent<T = any> implements OnInit {
                 tap(() => this.localSpinner.set(true)),
                 map(changes => changes.filterValue?.toLowerCase()),
                 takeUntilDestroyed(this.#destroyRef),
-                finalize(() => this.filteredReturn.emit(this.array())),
             )
             .subscribe(userInputLowerCase => {
 
@@ -104,6 +103,13 @@ export class MatSelectFilterComponent<T = any> implements OnInit {
                     .pipe(takeUntil(this.searchForm.valueChanges))
                     .subscribe(() => this.localSpinner.set(false))
             });
+    }
+
+    ngOnDestroy(): void {
+        // give the whole list back, in case the parent stays
+        if (this.searchForm.value.filterValue) {
+            this.filteredReturn.emit(this.array());
+        }
     }
 
     #filterArray(userInputLowerCase: string): void {
