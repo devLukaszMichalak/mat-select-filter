@@ -9,21 +9,18 @@ import { MatSelectFilterModule } from '../../../lib/src/lib/mat-select-filter.mo
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
-  declarations: [
-    AppComponent
-  ],
-  imports: [
-    BrowserModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MatSelectModule,
-    MatProgressSpinnerModule,
-    MatInputModule,
-    BrowserAnimationsModule,
-    MatSelectFilterModule
-  ],
-  providers: [],
-  bootstrap: [AppComponent]
+    declarations: [AppComponent],
+    imports: [
+        BrowserModule,
+        FormsModule,
+        ReactiveFormsModule,
+        MatSelectModule,
+        MatProgressSpinnerModule,
+        MatInputModule,
+        BrowserAnimationsModule,
+        MatSelectFilterModule,
+    ],
+    providers: [],
+    bootstrap: [AppComponent],
 })
-export class AppModule {
-}
+export class AppModule {}

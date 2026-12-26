@@ -55,15 +55,10 @@
               "base": "dist/example"
             },
             "index": "projects/example/src/index.html",
-            "polyfills": [
-              "projects/example/src/polyfills.ts"
-            ],
+            "polyfills": ["projects/example/src/polyfills.ts"],
             "tsConfig": "projects/example/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": [
-              "projects/example/src/favicon.ico",
-              "projects/example/src/assets"
-            ],
+            "assets": ["projects/example/src/favicon.ico", "projects/example/src/assets"],
             "styles": [
               "node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
               "projects/example/src/styles.scss"
@@ -128,10 +123,7 @@
             "tsConfig": "projects/example/tsconfig.spec.json",
             "karmaConfig": "projects/example/karma.conf.js",
             "inlineStyleLanguage": "scss",
-            "assets": [
-              "projects/example/src/favicon.ico",
-              "projects/example/src/assets"
-            ],
+            "assets": ["projects/example/src/favicon.ico", "projects/example/src/assets"],
             "styles": [
               "node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
               "projects/example/src/styles.scss"
@@ -158,15 +150,10 @@
             "outputPath": "dist/example-standalone",
             "index": "projects/example-standalone/src/index.html",
             "browser": "projects/example-standalone/src/main.ts",
-            "polyfills": [
-              "zone.js"
-            ],
+            "polyfills": ["zone.js"],
             "tsConfig": "projects/example-standalone/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": [
-              "projects/example-standalone/src/favicon.ico",
-              "projects/example-standalone/src/assets"
-            ],
+            "assets": ["projects/example-standalone/src/favicon.ico", "projects/example-standalone/src/assets"],
             "styles": [
               "node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
               "projects/example-standalone/src/styles.scss"
@@ -218,16 +205,10 @@
         "test": {
           "builder": "@angular/build:karma",
           "options": {
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ],
+            "polyfills": ["zone.js", "zone.js/testing"],
             "tsConfig": "projects/example-standalone/tsconfig.spec.json",
             "inlineStyleLanguage": "scss",
-            "assets": [
-              "projects/example-standalone/src/favicon.ico",
-              "projects/example-standalone/src/assets"
-            ],
+            "assets": ["projects/example-standalone/src/favicon.ico", "projects/example-standalone/src/assets"],
             "styles": [
               "node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
               "projects/example-standalone/src/styles.scss"

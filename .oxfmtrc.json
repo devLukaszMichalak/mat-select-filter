@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "singleQuote": true,
+  "sortPackageJson": false,
+  "ignorePatterns": ["package-lock.json", "**/*.md"],
+  "associations": [{ "files": ["projects/example-zoneless/src/app/*.html"], "language": "angular-html" }],
+  "overrides": [{ "files": ["**/*.ts", "**/*.html"], "options": { "tabWidth": 4 } }]
+}

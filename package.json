@@ -7,7 +7,9 @@
     "start-example-standalone": "ng serve example-standalone",
     "start-example-zoneless": "ng serve example-zoneless",
     "build-lib": "ng build lib",
-    "build-lib-watch": "ng build lib --watch"
+    "build-lib-watch": "ng build lib --watch",
+    "format": "oxfmt",
+    "format-check": "oxfmt --check"
   },
   "private": true,
   "dependencies": {
@@ -40,6 +42,7 @@
     "karma-jasmine": "5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "ng-packagr": "^22.0.0",
+    "oxfmt": "^0.84.0",
     "typescript": "~6.0.3",
     "vitest": "^4.0.8"
   }

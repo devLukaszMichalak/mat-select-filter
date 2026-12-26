@@ -1,12 +1,13 @@
-<form [formGroup]="searchForm" class="mat-filter"
-      [ngStyle]="{'background-color': color()}">
+<form [formGroup]="searchForm" class="mat-filter" [ngStyle]="{ 'background-color': color() }">
     <div>
-        <input #input
-               class="mat-filter-input"
-               matInput
-               placeholder="{{placeholder()}}"
-               formControlName="filterValue"
-               (keydown)="handleKeydown($event)">
+        <input
+            #input
+            class="mat-filter-input"
+            matInput
+            placeholder="{{ placeholder() }}"
+            formControlName="filterValue"
+            (keydown)="handleKeydown($event)"
+        />
         @if (localSpinner() && showSpinner()) {
             <mat-spinner class="spinner" diameter="16"></mat-spinner>
         }

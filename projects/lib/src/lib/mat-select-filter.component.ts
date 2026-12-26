@@ -1,30 +1,36 @@
-import {Component, DestroyRef, DoCheck, ElementRef, inject, input, OnDestroy, OnInit, output, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
-import {FormBuilder, FormsModule, ReactiveFormsModule} from '@angular/forms';
-import {debounce, map, takeUntil, tap, timer} from 'rxjs';
-import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
-import {CommonModule} from '@angular/common';
-import {MatInputModule} from '@angular/material/input';
-import {MatSelect} from '@angular/material/select';
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {
+    Component,
+    DestroyRef,
+    DoCheck,
+    ElementRef,
+    inject,
+    input,
+    OnDestroy,
+    OnInit,
+    output,
+    signal,
+    viewChild,
+    ChangeDetectionStrategy,
+} from '@angular/core';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { debounce, map, takeUntil, tap, timer } from 'rxjs';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { CommonModule } from '@angular/common';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelect } from '@angular/material/select';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
     selector: 'mat-select-filter',
-    imports: [
-        CommonModule,
-        FormsModule,
-        ReactiveFormsModule,
-        MatProgressSpinnerModule,
-        MatInputModule
-    ],
+    imports: [CommonModule, FormsModule, ReactiveFormsModule, MatProgressSpinnerModule, MatInputModule],
     templateUrl: './mat-select-filter.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrls: ['./mat-select-filter.component.scss']
+    styleUrls: ['./mat-select-filter.component.scss'],
 })
 export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDestroy {
-
     #fb = inject(FormBuilder);
     #destroyRef = inject(DestroyRef);
-    #matSelect = inject(MatSelect, {optional: true});
+    #matSelect = inject(MatSelect, { optional: true });
 
     readonly input = viewChild<ElementRef<HTMLInputElement>>('input');
 
@@ -48,40 +54,36 @@ export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDes
     filteredItems: T[] = [];
 
     searchForm = this.#fb.group({
-        filterValue: ''
+        filterValue: '',
     });
 
     ngOnInit(): void {
         this.#keepHiddenSelection();
 
-        this.#matSelect?.openedChange
-            .pipe(takeUntilDestroyed(this.#destroyRef))
-            .subscribe(opened => {
-                if (opened) {
-                    this.input()?.nativeElement.focus();
-                } else if (this.searchForm.dirty) {
-                    // while options are filtered out, mat-select cannot show the ones
-                    // that are selected, and without any options it does not even open
-                    this.searchForm.reset({filterValue: ''});
-                }
-            });
+        this.#matSelect?.openedChange.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe((opened) => {
+            if (opened) {
+                this.input()?.nativeElement.focus();
+            } else if (this.searchForm.dirty) {
+                // while options are filtered out, mat-select cannot show the ones
+                // that are selected, and without any options it does not even open
+                this.searchForm.reset({ filterValue: '' });
+            }
+        });
 
         this.searchForm.valueChanges
             .pipe(
                 // an empty text shows the whole list right away
-                debounce(({filterValue}) => timer(filterValue ? this.filterDebounceTime() : 0)),
+                debounce(({ filterValue }) => timer(filterValue ? this.filterDebounceTime() : 0)),
                 tap(() => this.localSpinner.set(true)),
-                map(changes => changes.filterValue?.toLowerCase()),
+                map((changes) => changes.filterValue?.toLowerCase()),
                 takeUntilDestroyed(this.#destroyRef),
             )
-            .subscribe(userInputLowerCase => {
-
+            .subscribe((userInputLowerCase) => {
                 if (userInputLowerCase) {
                     this.#filterArray(userInputLowerCase);
 
                     // NO RESULTS VALIDATION
                     this.noResults.set(!this.filteredItems == null || this.filteredItems.length === 0);
-
                 } else {
                     this.filteredItems = this.array().slice();
                     this.noResults.set(false);
@@ -90,7 +92,7 @@ export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDes
                 this.filteredReturn.emit(this.filteredItems);
                 timer(2000)
                     .pipe(takeUntil(this.searchForm.valueChanges))
-                    .subscribe(() => this.localSpinner.set(false))
+                    .subscribe(() => this.localSpinner.set(false));
             });
     }
 
@@ -114,20 +116,21 @@ export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDes
 
         // mat-select builds the new value only from the options it can see, so it loses the selected ones
         // which are filtered out. We add them back just before the value is sent to anyone.
-        const {valueChange} = select;
+        const { valueChange } = select;
         const emit = valueChange.emit;
         valueChange.emit = (value: unknown[]) => {
             if (this.searchForm.value.filterValue && Array.isArray(this.#selected)) {
-                value.unshift(...this.#selected.filter(item => !this.#hasOption(select, item)));
+                value.unshift(...this.#selected.filter((item) => !this.#hasOption(select, item)));
             }
             emit.call(valueChange, value);
         };
-        this.#destroyRef.onDestroy(() => valueChange.emit = emit);
+        this.#destroyRef.onDestroy(() => (valueChange.emit = emit));
     }
 
     #hasOption(select: MatSelect, value: unknown): boolean {
-        return select.options.some(option =>
-            option.value === value || (option.value != null && select.compareWith(option.value, value)));
+        return select.options.some(
+            (option) => option.value === value || (option.value != null && select.compareWith(option.value, value)),
+        );
     }
 
     #filterArray(userInputLowerCase: string): void {
@@ -140,9 +143,10 @@ export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDes
         if (this.hasGroup() && this.groupArrayName() && this.displayMember()) {
             this.filteredItems = this.array()
                 .map((element: any) => {
-                    const objCopy = {...element};
-                    objCopy[this.groupArrayName()!] = (objCopy[this.groupArrayName()!] ?? [])
-                        .filter((groupItem: any) => this.#matches(groupItem[this.displayMember()!], userInputLowerCase));
+                    const objCopy = { ...element };
+                    objCopy[this.groupArrayName()!] = (objCopy[this.groupArrayName()!] ?? []).filter((groupItem: any) =>
+                        this.#matches(groupItem[this.displayMember()!], userInputLowerCase),
+                    );
                     return objCopy;
                 })
                 .filter((element: any) => element[this.groupArrayName()!].length > 0);
@@ -150,12 +154,16 @@ export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDes
         }
 
         // OTHERWISE, WE CHECK THE ENTIRE STRING
-        this.filteredItems = this.array().filter((item: any) => this.#matches(item[this.displayMember()!], userInputLowerCase));
+        this.filteredItems = this.array().filter((item: any) =>
+            this.#matches(item[this.displayMember()!], userInputLowerCase),
+        );
     }
 
     #matches(label: unknown, userInputLowerCase: string): boolean {
         // the label can also be a number, or missing
-        return String(label ?? '').toLowerCase().includes(userInputLowerCase);
+        return String(label ?? '')
+            .toLowerCase()
+            .includes(userInputLowerCase);
     }
 
     handleKeydown(event: KeyboardEvent): void {

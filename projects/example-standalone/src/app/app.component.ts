@@ -5,19 +5,13 @@ import { MatSelectFilterComponent } from '../../../lib/src/lib/mat-select-filter
 import { ReactiveFormsModule } from '@angular/forms';
 
 @Component({
-  selector: 'app-root',
-  imports: [
-    MatFormField,
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatSelectModule,
-    MatSelectFilterComponent],
-  templateUrl: './app.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './app.component.scss'
+    selector: 'app-root',
+    imports: [MatFormField, ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatSelectFilterComponent],
+    templateUrl: './app.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './app.component.scss',
 })
 export class AppComponent {
-  variables: string[] = ['volvo', 'saab', 'mercedes', 'audi'];
-  filteredVariables: string[] = this.variables;
-  
+    variables: string[] = ['volvo', 'saab', 'mercedes', 'audi'];
+    filteredVariables: string[] = this.variables;
 }
