@@ -6,20 +6,21 @@
     "lib": {
       "projectType": "library",
       "root": "projects/lib",
-      "sourceRoot": "projects/lib/src",
+      "sourceRoot": "projects/lib",
       "prefix": "lib",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
-            "project": "projects/lib/ng-package.json"
+            "tsConfig": "projects/lib/tsconfig.lib.json",
+            "outputPath": "dist/mat-select-filter"
           },
           "configurations": {
             "production": {
               "tsConfig": "projects/lib/tsconfig.lib.prod.json"
             },
             "development": {
-              "tsConfig": "projects/lib/tsconfig.lib.json"
+              "compilationMode": "full"
             }
           },
           "defaultConfiguration": "production"

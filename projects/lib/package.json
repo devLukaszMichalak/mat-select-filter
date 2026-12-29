@@ -76,6 +76,9 @@
     "url": "git+https://github.com/devLukaszMichalak/mat-select-filter.git"
   },
   "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
   "peerDependencies": {
     "@angular/common": "^22",
     "@angular/core": "^22",
