@@ -130,8 +130,8 @@ class HostModule {}
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const input = () => document.querySelector<HTMLInputElement>('.mat-filter-input')!;
 const options = () => Array.from(document.querySelectorAll<HTMLElement>('mat-option'));
-const optionTexts = () => options().map((option) => option.textContent!.trim());
-const triggerText = () => document.querySelector('.mat-mdc-select-trigger')!.textContent!.trim();
+const optionTexts = () => options().map((option) => option.textContent.trim());
+const triggerText = () => document.querySelector('.mat-mdc-select-trigger')!.textContent.trim();
 
 // every test runs in both kinds of applications
 describe.each([
@@ -181,7 +181,7 @@ describe.each([
 
     async function click(fixture: ComponentFixture<unknown>, text: string): Promise<void> {
         options()
-            .find((option) => option.textContent!.trim() === text)!
+            .find((option) => option.textContent.trim() === text)!
             .click();
         await settle(fixture);
     }
@@ -206,7 +206,7 @@ describe.each([
             const fixture = await create();
             await open(fixture);
             await type(fixture, 'xyz');
-            expect(document.querySelector('.no-results-message')!.textContent!.trim()).toBe('No results');
+            expect(document.querySelector('.no-results-message')!.textContent.trim()).toBe('No results');
         });
 
         it('should accept numbers', async () => {
@@ -474,7 +474,7 @@ describe.each([
     });
 
     describe('multiple selection', () => {
-        async function openMultiple(value: any[], setup?: (host: SelectHost) => void) {
+        async function openMultiple(value: any[] | null, setup?: (host: SelectHost) => void) {
             const fixture = await create((host) => {
                 host.multiple = true;
                 host.control.setValue(value);
@@ -503,7 +503,7 @@ describe.each([
         });
 
         it('should start without a value', async () => {
-            const fixture = await openMultiple(null as any);
+            const fixture = await openMultiple(null);
             await type(fixture, 'saab');
             expect(triggerText()).toBe('');
             await click(fixture, 'saab');
@@ -593,7 +593,7 @@ describe.each([
         it('should use the noResultsMessage', async () => {
             const { fixture } = await createFilter({ noResultsMessage: 'Nothing' });
             await type(fixture, 'xyz');
-            expect(document.querySelector('.no-results-message')!.textContent!.trim()).toBe('Nothing');
+            expect(document.querySelector('.no-results-message')!.textContent.trim()).toBe('Nothing');
             await type(fixture, 'vol');
             expect(document.querySelector('.no-results-message')).toBeNull();
         });

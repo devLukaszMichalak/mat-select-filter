@@ -126,6 +126,8 @@ export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDes
         // mat-select builds the new value only from the options it can see, so it loses the selected ones
         // which are filtered out. We add them back just before the value is sent to anyone.
         const { valueChange } = select;
+        // Keep the original method for teardown and pass its receiver explicitly below.
+        // oxlint-disable-next-line typescript/unbound-method
         const emit = valueChange.emit;
         valueChange.emit = (value: unknown[]) => {
             if (this.searchForm.value.filterValue && Array.isArray(this.#selected)) {
@@ -202,7 +204,7 @@ export class MatSelectFilterComponent<T = any> implements OnInit, DoCheck, OnDes
         );
     }
 
-    #matches(label: unknown, userInputLowerCase: string): boolean {
+    #matches(label: string | number | null | undefined, userInputLowerCase: string): boolean {
         // the label can also be a number, or missing
         return String(label ?? '')
             .toLowerCase()

@@ -17,7 +17,7 @@ describe('App', () => {
     it('should render title', async () => {
         const fixture = TestBed.createComponent(App);
         await fixture.whenStable();
-        const compiled = fixture.nativeElement as HTMLElement;
+        const compiled: HTMLElement = fixture.nativeElement;
         expect(compiled.querySelector('h4')?.textContent).toContain('Basic zoneless select');
     });
 });

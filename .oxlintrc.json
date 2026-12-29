@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "options": { "typeAware": true },
   "plugins": ["eslint", "typescript", "unicorn", "oxc"],
   "categories": { "correctness": "error", "suspicious": "warn" },
   "env": { "browser": true, "es2022": true },
