@@ -13,6 +13,8 @@
     "format-check": "oxfmt --check",
     "lint": "oxlint",
     "lint-fix": "oxlint --fix",
+    "knip": "knip",
+    "publint": "publint dist/mat-select-filter",
     "test-lib": "ng test lib",
     "test-lib-coverage": "ng test lib --coverage --watch=false"
   },
@@ -38,10 +40,12 @@
     "@types/node": "^24.0.1",
     "@vitest/coverage-v8": "^4.1.12",
     "jsdom": "^27.1.0",
+    "knip": "^6.59.0",
     "ng-packagr": "^22.0.0",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",
+    "publint": "^0.3.25",
     "typescript": "~6.0.3",
     "vitest": "^4.0.8"
   }

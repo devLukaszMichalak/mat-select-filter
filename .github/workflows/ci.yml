@@ -23,11 +23,13 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format-check
+      - run: npm run knip
       - run: npm run test-lib-coverage
       - run: npx ng test example --watch=false
       - run: npx ng test example-standalone --watch=false
       - run: npx ng test example-zoneless --watch=false
       - run: npm run build-lib
+      - run: npm run publint
       - run: npx ng build example
       - run: npx ng build example-standalone
       - run: npx ng build example-zoneless
