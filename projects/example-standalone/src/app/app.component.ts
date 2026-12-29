@@ -1,8 +1,9 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 import { MatFormField, MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
+
 import { MatSelectFilterComponent } from '../../../lib/src/lib/mat-select-filter.component';
-import { ReactiveFormsModule } from '@angular/forms';
 
 @Component({
     selector: 'app-root',

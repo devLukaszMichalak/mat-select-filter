@@ -9,6 +9,7 @@ import {
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
+
 import { MatSelectFilterComponent, MatSelectFilterModule } from '../public_api';
 
 const CARS = ['volvo', 'saab', 'audi'];

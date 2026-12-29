@@ -1,18 +1,26 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "options": { "typeAware": true },
-  "plugins": ["eslint", "typescript", "unicorn", "oxc"],
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import"],
   "categories": { "correctness": "error", "suspicious": "warn" },
   "env": { "browser": true, "es2022": true },
   "rules": {
-    "typescript/no-extraneous-class": ["warn", { "allowWithDecorator": true }]
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "typescript/no-extraneous-class": ["warn", { "allowWithDecorator": true }],
+    "typescript/no-misused-promises": "error",
+    "typescript/switch-exhaustiveness-check": "error"
   },
   "overrides": [
     {
       "files": ["**/*.spec.ts"],
       "plugins": ["vitest"],
       "env": { "vitest": true },
-      "rules": { "unicorn/consistent-function-scoping": "off" }
+      "rules": {
+        "unicorn/consistent-function-scoping": "off",
+        "vitest/no-focused-tests": "error",
+        "vitest/no-disabled-tests": "error"
+      }
     }
   ]
 }

@@ -1,6 +1,7 @@
 {
   "name": "@devlukaszmichalak/mat-select-filter",
   "version": "22.1.1",
+  "private": true,
   "scripts": {
     "ng": "ng",
     "start-example": "ng serve example",
@@ -15,7 +16,6 @@
     "test-lib": "ng test lib",
     "test-lib-coverage": "ng test lib --coverage --watch=false"
   },
-  "private": true,
   "dependencies": {
     "@angular/animations": "^22.0.0",
     "@angular/cdk": "^22.0.0",

@@ -1,5 +1,6 @@
-import { MatSelectFilterComponent } from './mat-select-filter.component';
 import { NgModule } from '@angular/core';
+
+import { MatSelectFilterComponent } from './mat-select-filter.component';
 
 @NgModule({
     declarations: [],
